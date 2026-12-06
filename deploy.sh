@@ -4,8 +4,10 @@
 # (needs ~5 GNOT: storage deposit is 100ugnot/byte of code+state).
 set -euo pipefail
 export PATH="$HOME/.gno/bin:$PATH"
+# Start the RPC forwarder if it is not running.
+curl -s -m 3 http://127.0.0.1:8899/status >/dev/null 2>&1 || { nohup python3 "$(dirname "$0")/rpc_proxy.py" 8899 >/dev/null 2>&1 & sleep 2; }
 
-REMOTE="https://rpc.latest.testnets.gno.land:443"
+REMOTE="http://127.0.0.1:8899"  # via rpc_proxy.py (gnokey Go client cannot reach the RPC directly through this VM egress; curl can)
 CHAINID="onyx-1"
 ADDR="g1pqxpfr646fqh7ewsfqkp0c2rv7cph4d97j9sre"
 KEY="tavern"
