@@ -1,3 +1,4 @@
 keys/
 gnoroot/
 *.out
+*.log

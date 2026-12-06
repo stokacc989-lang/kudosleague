@@ -9,7 +9,7 @@ curl -s -m 3 http://127.0.0.1:8899/status >/dev/null 2>&1 || { nohup python3 "$(
 
 REMOTE="http://127.0.0.1:8899"  # via rpc_proxy.py (gnokey Go client cannot reach the RPC directly through this VM egress; curl can)
 CHAINID="onyx-1"
-PKG="gno.land/r/g1pqxpfr646fqh7ewsfqkp0c2rv7cph4d97j9sre/kudosleague"
+PKG="gno.land/r/g1pqxpfr646fqh7ewsfqkp0c2rv7cph4d97j9sre/kudosleague/v1"
 TAVERN="g1pqxpfr646fqh7ewsfqkp0c2rv7cph4d97j9sre"
 GUEST="g1jacrgw983hvna3dnfumkdd6qgpzqenffnh85f6"
 HERE="$(cd "$(dirname "$0")" && pwd)"
@@ -21,7 +21,7 @@ call() { # call <key> <func> [args...]  (extra gnokey flags via env EXTRA)
   local args=()
   for a in "$@"; do args+=(-args "$a"); done
   sign maketx call -pkgpath "$PKG" -func "$fn" "${args[@]}" \
-    ${EXTRA:-} -gas-fee 2000ugnot -gas-wanted 2000000 \
+    ${EXTRA:-} -gas-fee 30000ugnot -gas-wanted 20000000 \
     -chainid "$CHAINID" -remote "$REMOTE" "$key"
 }
 qeval() { gnokey query vm/qeval -data "$PKG.$1" -remote "$REMOTE"; }
@@ -42,7 +42,7 @@ qeval "BadgesJSON(address(\"$TAVERN\"))"
 qeval "BadgesJSON(address(\"$GUEST\"))"
 
 echo "== 5. JSON APIs =="
-SEASON=$(qeval "CurrentSeason()" | grep -oE '[0-9]+' | head -1)
+SEASON=$(qeval "CurrentSeason()" | sed -n 's/.*(\([0-9]*\) int64).*/\1/p' | head -1)
 qeval "LeaderboardJSON($SEASON, \"sent\")"
 qeval "SeasonJSON($SEASON)"
 qeval "TipJSON(1)"
@@ -51,4 +51,4 @@ echo "== 6. balances: tips landed, realm holds nothing =="
 gnokey query "bank/balances/$GUEST" -remote "$REMOTE"
 gnokey query "bank/balances/$TAVERN" -remote "$REMOTE"
 
-echo "Demo complete. Browse: https://latest.testnets.gno.land/r/g1pqxpfr646fqh7ewsfqkp0c2rv7cph4d97j9sre/kudosleague"
+echo "Demo complete. Browse: https://latest.testnets.gno.land/r/g1pqxpfr646fqh7ewsfqkp0c2rv7cph4d97j9sre/kudosleague/v1"

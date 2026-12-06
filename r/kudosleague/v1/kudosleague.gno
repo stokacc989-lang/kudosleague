@@ -32,7 +32,7 @@ import (
 )
 
 // PkgPath is this realm's on-chain package path.
-const PkgPath = "gno.land/r/g1pqxpfr646fqh7ewsfqkp0c2rv7cph4d97j9sre/kudosleague"
+const PkgPath = "gno.land/r/g1pqxpfr646fqh7ewsfqkp0c2rv7cph4d97j9sre/kudosleague/v1"
 
 const (
 	// MinTipUgnot is the smallest tip (0.01 GNOT): keeps the feed and
@@ -61,8 +61,8 @@ type User struct {
 	FirstSeenAt        int64 // unix seconds
 }
 
-// Tip is one recorded tip.
-type Tip struct {
+// TipRecord is one recorded tip.
+type TipRecord struct {
 	ID      int
 	From    address
 	To      address
@@ -111,7 +111,7 @@ type BadgeAward struct {
 var (
 	users        avl.Tree // address string -> *User
 	userAddrs    []address
-	tips         avl.Tree // padID -> *Tip
+	tips         avl.Tree // padID -> *TipRecord
 	recipients   avl.Tree // sender + "/" + recipient -> bool
 	seasonStats  avl.Tree // padSeason + "/" + address -> *SeasonStat
 	seasonAggs   avl.Tree // padSeason -> *SeasonAgg
@@ -220,7 +220,7 @@ func Tip(cur realm, to address, message string) int {
 
 	// Record the tip.
 	nextTipID++
-	tip := &Tip{
+	tip := &TipRecord{
 		ID:      nextTipID,
 		From:    caller,
 		To:      to,
@@ -386,10 +386,10 @@ func TipJSON(id int) string {
 	if v == nil {
 		return "null"
 	}
-	return tipJSON(v.(*Tip))
+	return tipJSON(v.(*TipRecord))
 }
 
-func tipJSON(t *Tip) string {
+func tipJSON(t *TipRecord) string {
 	var b strings.Builder
 	b.WriteString("{")
 	b.WriteString(`"id":` + strconv.Itoa(t.ID))
@@ -582,7 +582,7 @@ func callerOf(cur realm) address {
 func mustReceiveTip() int64 {
 	sent := unsafe.OriginSend()
 	if len(sent) != 1 || sent[0].Denom != kudos.Denom {
-		panic("attach your tip in ugnot only, e.g. -send 500000ugnot, got " + sent.String())
+		panic("attach your tip in ugnot only, e.g. -send 500000ugnot, got " + describeCoins(sent))
 	}
 	amount := sent[0].Amount
 	if amount < MinTipUgnot || amount > MaxTipUgnot {
@@ -594,6 +594,19 @@ func mustReceiveTip() int64 {
 
 func coins(amount int64) chain.Coins {
 	return chain.Coins{chain.NewCoin(kudos.Denom, amount)}
+}
+
+// describeCoins renders attached coins for error messages
+// (chain.Coins has no String method).
+func describeCoins(cs chain.Coins) string {
+	if len(cs) == 0 {
+		return "no coins"
+	}
+	s := cs[0].String()
+	for _, c := range cs[1:] {
+		s += "," + c.String()
+	}
+	return s
 }
 
 func userOf(a address) *User {

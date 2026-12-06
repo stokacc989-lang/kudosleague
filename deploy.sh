@@ -21,32 +21,55 @@ sign() { # sign <cmd...> : run gnokey with the key password on stdin
 echo "== balance =="
 gnokey query "bank/balances/$ADDR" -remote "$REMOTE"
 
+deployed() { # deployed <gnoweb-path> : true if the package/realm page exists (200)
+  [ "$(curl -sL -m 30 -A "Mozilla/5.0 Chrome/120.0" -o /dev/null -w '%{http_code}' "https://latest.testnets.gno.land/$1")" = "200" ]
+}
+
 echo "== deploy rules package p/kudos/v0 =="
-cd "$HERE/p/kudos/v0"
-sign maketx addpkg \
-  -pkgpath "gno.land/p/$ADDR/kudos/v0" \
-  -pkgdir . \
-  -gas-fee 10000ugnot -gas-wanted 10000000 \
-  -chainid "$CHAINID" -remote "$REMOTE" \
-  "$KEY"
+if deployed "p/$ADDR/kudos/v0"; then
+  echo "already deployed, skipping"
+else
+  cd "$HERE/p/kudos/v0"
+  sign maketx addpkg \
+    -pkgpath "gno.land/p/$ADDR/kudos/v0" \
+    -pkgdir . \
+    -gas-fee 40000ugnot -gas-wanted 30000000 \
+    -chainid "$CHAINID" -remote "$REMOTE" \
+    "$KEY"
+fi
 
-echo "== deploy realm r/kudosleague =="
-cd "$HERE/r/kudosleague"
-sign maketx addpkg \
-  -pkgpath "gno.land/r/$ADDR/kudosleague" \
-  -pkgdir . \
-  -gas-fee 10000ugnot -gas-wanted 10000000 \
-  -chainid "$CHAINID" -remote "$REMOTE" \
-  "$KEY"
+echo "== deploy realm r/kudosleague/v1 =="
+if deployed "r/$ADDR/kudosleague/v1"; then
+  echo "already deployed, skipping"
+else
+  cd "$HERE/r/kudosleague/v1"
+  sign maketx addpkg \
+    -pkgpath "gno.land/r/$ADDR/kudosleague/v1" \
+    -pkgdir . \
+    -gas-fee 100000ugnot -gas-wanted 80000000 \
+    -chainid "$CHAINID" -remote "$REMOTE" \
+    "$KEY"
+fi
 
-echo "== verify: package enabled + Render responds =="
-sleep 5
-gnokey query vm/qeval \
-  -data "gno.land/r/$ADDR/kudosleague.CurrentSeason()" \
-  -remote "$REMOTE"
-gnokey query vm/qeval \
-  -data "gno.land/r/$ADDR/kudosleague.Render(\"\")" \
+echo "== verify: wait for gpao approval (inert policy), then Render responds =="
+# Onyx stores addpkg submissions inert; the gpao approval daemon enables
+# them (MsgEnablePackage) after typecheck, typically within ~30 blocks.
+for i in $(seq 1 36); do
+  if gnokey query vm/qeval \
+    -data "gno.land/r/$ADDR/kudosleague/v1.CurrentSeason()" \
+    -remote "$REMOTE" 2>/dev/null | grep -q "int64"; then
+    echo "realm enabled after ~$((i * 10))s"
+    break
+  fi
+  if [ "$i" = "36" ]; then
+    echo "realm not enabled after 360s — gpao may have skipped it (typecheck?); check indexer for enable/reject txs" >&2
+    exit 1
+  fi
+  sleep 10
+done
+gnokey query vm/qrender \
+  -data "gno.land/r/$ADDR/kudosleague/v1:" \
   -remote "$REMOTE" | head -40
 
-echo "Deployed. gnoweb: https://latest.testnets.gno.land/r/$ADDR/kudosleague"
-echo "Explorer: https://gnoscan.io (search gno.land/r/$ADDR/kudosleague)"
+echo "Deployed. gnoweb: https://latest.testnets.gno.land/r/$ADDR/kudosleague/v1"
+echo "Explorer: https://gnoscan.io (search gno.land/r/$ADDR/kudosleague/v1)"

@@ -46,8 +46,8 @@ closing and rendering.
 
 **Links:**
 - GitHub repo: https://github.com/stokacc989-lang/kudosleague
-- Live realm (gnoweb): https://latest.testnets.gno.land/r/g1pqxpfr646fqh7ewsfqkp0c2rv7cph4d97j9sre/kudosleague
-- Realm path: `gno.land/r/g1pqxpfr646fqh7ewsfqkp0c2rv7cph4d97j9sre/kudosleague`
+- Live realm (gnoweb): https://latest.testnets.gno.land/r/g1pqxpfr646fqh7ewsfqkp0c2rv7cph4d97j9sre/kudosleague/v1
+- Realm path: `gno.land/r/g1pqxpfr646fqh7ewsfqkp0c2rv7cph4d97j9sre/kudosleague/v1`
 - Rules package: `gno.land/p/g1pqxpfr646fqh7ewsfqkp0c2rv7cph4d97j9sre/kudos/v0`
 - Demo video: <add after recording — see DEMO.md>
 
@@ -58,17 +58,42 @@ closing and rendering.
 - [x] Unit tests written (flows, guards, badges, streaks, seasons,
       JSON, render) — run green before deploy
 - [x] Public GitHub repo with README
-- [ ] Testnet keys funded via faucet (tavern + guest)
-- [ ] Deploy p/kudos/v0, then r/kudosleague to Onyx (`./deploy.sh`)
-- [ ] Verify on GnoScan + gnoweb Render + real Tip txs (`./demo.sh`)
+- [x] Testnet keys funded via faucet (tavern + guest, 100 GNOT each,
+      balances verified on-chain)
+- [x] Deploy p/kudos/v0, then r/kudosleague/v1 to Onyx (`./deploy.sh`)
+- [x] Verify on indexer + gnoweb Render + real Tip txs (`./demo.sh`)
+      (GnoScan does not serve Onyx tx pages; verified via the Onyx
+      indexer, gnoweb HTTP 200, and gnokey CLI queries instead)
 - [ ] Record demo video (script: DEMO.md), upload, add link above
 - [ ] Submit BUIDL on DoraHacks before 18 Dec 2026 08:00 WIB
 - [ ] Post-submit: keep realm active (a few tips/week) for retention
       judging
 
-## Deployment record (fill at deploy time)
+## Deployment record
 
-- p/kudos/v0 addpkg tx: _pending_
-- r/kudosleague addpkg tx: _pending_
-- First Tip tx: _pending_
-- Season close tx: _pending (first closeable season ends ~7 days after deploy)_
+Network: Onyx testnet (`onyx-1`), RPC https://rpc.latest.testnets.gno.land:443.
+Deployer `g1pqxpfr646fqh7ewsfqkp0c2rv7cph4d97j9sre`, demo key
+`g1jacrgw983hvna3dnfumkdd6qgpzqenffnh85f6`. Onyx stores addpkg
+submissions inert until the gpao approver enables them
+(MsgEnablePackage) after typecheck; enable txs below.
+
+- p/kudos/v0 addpkg tx: `VEzXRXSNlDQokQNVnHp7SNt3ihhyP2jdi1+v76c2k20=` (height 1655441)
+- p/kudos/v0 enable tx: `6lV3zRcUP7J3/vvPrHweYguznRhJebu3Gnct0tNkzMA=` (height 1655450)
+- r/kudosleague/v1 addpkg tx: `tpP9LpP4GmminoMXoWAzKL3CdB3fNRoyfkDQoQrM5xU=` (height 1656803)
+- r/kudosleague/v1 enable tx: `jkJ9uhxi9Njy+FhsrW2cBQ7rS/0K3t69mAidqBM8NGE=` (height 1656812)
+- First Tip tx (guest → tavern, 0.5 GNOT): `sFsWcw76e0J24XHWLRrAzlSFAMzCHn6CmoVxtoztPNU=` (height 1656838)
+- Whale Tip tx (tavern → guest, 10 GNOT): `huWqSWeGiL2Lgv5qS+XTMPsPtlrs5zjU0mM68IkEw1s=` (height 1656841)
+- SetName tx: `M+GVfpO7/3oKrT3IRhI+wyQkn9aNSgB+mQUhYYxjkKI=` (height 1656833)
+- Season close tx: _pending — season 2970 ends 2026-12-10 00:00 UTC;
+  first CloseSeason(2970) possible after that_
+- Superseded v0 realm at `r/.../kudosleague` (addpkg
+  `gLc87b/Phd0TKqDinUYNlO21f/EqhYLooi2OWc+xARg=` height 1656655,
+  enable `0BA+EXM4UiixEQYZd/YJ23vuSunin6mBkTkoCW09LKk=` height
+  1656664): replaced by v1 to fix the gas guidance in the rendered
+  how-to-play snippet (enabled packages are immutable on Gno).
+
+Verification (6 Dec 2026): indexer confirms all txs above
+success=true; gnoweb realm + profile pages HTTP 200 with live
+leaderboards; CLI qeval LeaderboardJSON/SeasonJSON/TipJSON correct;
+realm balance 0 ugnot (tips forwarded same-tx); guest balance
+reconciles to the ugnot (114,953,800 ugnot after demo).

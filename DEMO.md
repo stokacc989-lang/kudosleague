@@ -9,7 +9,7 @@ live Onyx deployment.
 - Two funded testnet keys: `tavern` (g1pqxpfr646fqh7ewsfqkp0c2rv7cph4d97j9sre)
   and `guest` (g1jacrgw983hvna3dnfumkdd6qgpzqenffnh85f6).
 - Terminal with `demo.sh` ready; browser tab on the realm gnoweb page:
-  https://latest.testnets.gno.land/r/g1pqxpfr646fqh7ewsfqkp0c2rv7cph4d97j9sre/kudosleague
+  https://latest.testnets.gno.land/r/g1pqxpfr646fqh7ewsfqkp0c2rv7cph4d97j9sre/kudosleague/v1
 - Second browser tab: GnoScan (https://gnoscan.io) for tx verification.
 
 ## Script

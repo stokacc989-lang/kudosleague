@@ -41,7 +41,7 @@ func Render(path string) string {
 
 // link builds a gnoweb link to a render path of this realm.
 func link(path string) string {
-	base := "/r/g1pqxpfr646fqh7ewsfqkp0c2rv7cph4d97j9sre/kudosleague"
+	base := "/r/g1pqxpfr646fqh7ewsfqkp0c2rv7cph4d97j9sre/kudosleague/v1"
 	if path == "" {
 		return base
 	}
@@ -114,7 +114,7 @@ func renderHome() string {
 
 	b.WriteString("\n## How to play\n\n")
 	b.WriteString("Tip someone (the realm forwards your GNOT to them instantly):\n\n")
-	b.WriteString("```\ngnokey maketx call -pkgpath \"" + PkgPath + "\" -func Tip \\\n  -args <recipient-g1-address> -args \"great work\" \\\n  -send 500000ugnot -gas-fee 2000ugnot -gas-wanted 2000000 \\\n  -chainid onyx-1 -remote https://rpc.latest.testnets.gno.land:443 <your-key>\n```\n\n")
+	b.WriteString("```\ngnokey maketx call -pkgpath \"" + PkgPath + "\" -func Tip \\\n  -args <recipient-g1-address> -args \"great work\" \\\n  -send 500000ugnot -gas-fee 30000ugnot -gas-wanted 20000000 \\\n  -chainid onyx-1 -remote https://rpc.latest.testnets.gno.land:443 <your-key>\n```\n\n")
 	b.WriteString("Set your display name with `SetName`, and once a season ends anyone can crown its champion with `CloseSeason`. Full API: `StatsJSON`, `LeaderboardJSON`, `TipJSON`, `SeasonJSON`, `HasBadge`.\n\n")
 	b.WriteString("Past seasons: [season " + strconv.FormatInt(season, 10) + "](" + link("season/"+strconv.FormatInt(season, 10)) + ")")
 	if season > 0 {
@@ -159,13 +159,13 @@ func tipFeed(n int) string {
 		if v == nil {
 			continue
 		}
-		b.WriteString(tipLine(v.(*Tip)) + "\n")
+		b.WriteString(tipLine(v.(*TipRecord)) + "\n")
 		n--
 	}
 	return b.String()
 }
 
-func tipLine(t *Tip) string {
+func tipLine(t *TipRecord) string {
 	s := "- [#" + strconv.Itoa(t.ID) + "](" + link("tip/"+strconv.Itoa(t.ID)) + ") " +
 		userLink(t.From) + " tipped " + userLink(t.To) + " **" + kudos.FormatGNOT(t.Amount) + "**"
 	if t.Message != "" {
@@ -228,7 +228,7 @@ func userTipFeed(addr address, n int) string {
 		if v == nil {
 			continue
 		}
-		t := v.(*Tip)
+		t := v.(*TipRecord)
 		if t.From == addr || t.To == addr {
 			b.WriteString(tipLine(t) + "\n")
 			found++
@@ -288,7 +288,7 @@ func renderTip(id int) string {
 	if v == nil {
 		return renderNotFound("tip/" + strconv.Itoa(id))
 	}
-	t := v.(*Tip)
+	t := v.(*TipRecord)
 	var b strings.Builder
 	b.WriteString("# Tip #" + strconv.Itoa(t.ID) + "\n\n")
 	b.WriteString(userLink(t.From) + " tipped " + userLink(t.To) + " **" + kudos.FormatGNOT(t.Amount) + "**")

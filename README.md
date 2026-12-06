@@ -34,9 +34,9 @@ on Gno.land.
 | | |
 |---|---|
 | Network | Gno.land Onyx testnet (`onyx-1`) |
-| Realm | `gno.land/r/g1pqxpfr646fqh7ewsfqkp0c2rv7cph4d97j9sre/kudosleague` |
+| Realm | `gno.land/r/g1pqxpfr646fqh7ewsfqkp0c2rv7cph4d97j9sre/kudosleague/v1` |
 | Rules package | `gno.land/p/g1pqxpfr646fqh7ewsfqkp0c2rv7cph4d97j9sre/kudos/v0` |
-| gnoweb | https://latest.testnets.gno.land/r/g1pqxpfr646fqh7ewsfqkp0c2rv7cph4d97j9sre/kudosleague |
+| gnoweb | https://latest.testnets.gno.land/r/g1pqxpfr646fqh7ewsfqkp0c2rv7cph4d97j9sre/kudosleague/v1 |
 | Explorer | https://gnoscan.io (search the realm path above) |
 
 ## How to use
@@ -47,23 +47,23 @@ You need the Gno toolchain (`gno`, `gnokey`) and a funded testnet key
 ```sh
 # Tip 0.5 GNOT with a message
 gnokey maketx call \
-  -pkgpath "gno.land/r/g1pqxpfr646fqh7ewsfqkp0c2rv7cph4d97j9sre/kudosleague" \
+  -pkgpath "gno.land/r/g1pqxpfr646fqh7ewsfqkp0c2rv7cph4d97j9sre/kudosleague/v1" \
   -func Tip -args <recipient-g1-address> -args "great work" \
-  -send 500000ugnot -gas-fee 2000ugnot -gas-wanted 2000000 \
+  -send 500000ugnot -gas-fee 30000ugnot -gas-wanted 20000000 \
   -chainid onyx-1 -remote https://rpc.latest.testnets.gno.land:443 <your-key>
 
 # Set your display name
 gnokey maketx call \
-  -pkgpath "gno.land/r/g1pqxpfr646fqh7ewsfqkp0c2rv7cph4d97j9sre/kudosleague" \
+  -pkgpath "gno.land/r/g1pqxpfr646fqh7ewsfqkp0c2rv7cph4d97j9sre/kudosleague/v1" \
   -func SetName -args "Your Name" \
-  -gas-fee 2000ugnot -gas-wanted 2000000 \
+  -gas-fee 30000ugnot -gas-wanted 20000000 \
   -chainid onyx-1 -remote https://rpc.latest.testnets.gno.land:443 <your-key>
 
 # Crown a finished season's champion (anyone may call)
 gnokey maketx call \
-  -pkgpath "gno.land/r/g1pqxpfr646fqh7ewsfqkp0c2rv7cph4d97j9sre/kudosleague" \
+  -pkgpath "gno.land/r/g1pqxpfr646fqh7ewsfqkp0c2rv7cph4d97j9sre/kudosleague/v1" \
   -func CloseSeason -args <season-number> \
-  -gas-fee 2000ugnot -gas-wanted 2000000 \
+  -gas-fee 30000ugnot -gas-wanted 20000000 \
   -chainid onyx-1 -remote https://rpc.latest.testnets.gno.land:443 <your-key>
 ```
 
@@ -71,8 +71,9 @@ Read-only queries (no key needed):
 
 ```sh
 gnokey query vm/qeval \
-  -data "gno.land/r/g1pqxpfr646fqh7ewsfqkp0c2rv7cph4d97j9sre/kudosleague.LeaderboardJSON(2947, \"sent\")" \
+  -data "gno.land/r/g1pqxpfr646fqh7ewsfqkp0c2rv7cph4d97j9sre/kudosleague/v1.LeaderboardJSON(2970, \"sent\")" \
   -remote https://rpc.latest.testnets.gno.land:443
+# (2970 was the season at deploy time; query CurrentSeason() for the live one)
 ```
 
 Or just open the realm on gnoweb and use the Actions tab.
@@ -108,7 +109,7 @@ Events: `Tipped`, `BadgeEarned`, `NameSet`, `SeasonClosed`.
 p/kudos/v0/          pure package: the game rules
   kudos.gno            badge catalogue, season calendar, text validation, GNOT formatting
   kudos_test.gno
-r/kudosleague/       the realm (stateful)
+r/kudosleague/v1/       the realm (stateful)
   kudosleague.gno      tips, streaks, seasons, badges, JSON APIs
   render.gno           gnoweb pages: home, profiles, badges, seasons, tips
   kudosleague_test.gno
@@ -139,7 +140,7 @@ Design choices worth noting:
 ```sh
 export GNOROOT=<path-to-gnolang/gno-checkout>   # stdlibs + examples
 cd p/kudos/v0    && gno test ./...
-cd r/kudosleague && gno test ./...
+cd r/kudosleague/v1 && gno test ./...
 gnodev .         # local chain + gnoweb with hot reload
 ```
 
