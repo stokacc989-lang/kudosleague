@@ -49,7 +49,7 @@ closing and rendering.
 - Live realm (gnoweb): https://latest.testnets.gno.land/r/g1pqxpfr646fqh7ewsfqkp0c2rv7cph4d97j9sre/kudosleague/v1
 - Realm path: `gno.land/r/g1pqxpfr646fqh7ewsfqkp0c2rv7cph4d97j9sre/kudosleague/v1`
 - Rules package: `gno.land/p/g1pqxpfr646fqh7ewsfqkp0c2rv7cph4d97j9sre/kudos/v0`
-- Demo video: <add after recording — see DEMO.md>
+- Demo video: https://youtu.be/PMjj-bb_arY (unlisted; uploaded 6 Dec 2026, 119s, 1080p, EN narration + burned subtitles; source `demo-video/kudosleague-demo.mp4`)
 
 ## Checklist
 
@@ -64,10 +64,12 @@ closing and rendering.
 - [x] Verify on indexer + gnoweb Render + real Tip txs (`./demo.sh`)
       (GnoScan does not serve Onyx tx pages; verified via the Onyx
       indexer, gnoweb HTTP 200, and gnokey CLI queries instead)
-- [ ] Record demo video (script: DEMO.md), upload, add link above
-- [ ] Submit BUIDL on DoraHacks before 18 Dec 2026 08:00 WIB
+- [x] Record demo video (script: DEMO.md) — done 6 Dec 2026, `demo-video/kudosleague-demo.mp4` (119s, 1920×1080, EN narration + burned subtitles; follows DEMO.md beats with live realm data + real demo.sh tx outputs)
+- [ ] Upload demo video (unlisted, channel junikovlak — brief in `demo-video/youtube-upload.md`), add link above
+- [x] Submit BUIDL (7 Des 2026, build/53461) on DoraHacks before 18 Dec 2026 08:00 WIB
 - [ ] Post-submit: keep realm active (a few tips/week) for retention
-      judging
+      judging — started: CloseSeason(2970) + weekly tip #3 on
+      10 Dec 2026 (see deployment record); next close 17 Dec 2026
 
 ## Deployment record
 
@@ -84,8 +86,15 @@ submissions inert until the gpao approver enables them
 - First Tip tx (guest → tavern, 0.5 GNOT): `sFsWcw76e0J24XHWLRrAzlSFAMzCHn6CmoVxtoztPNU=` (height 1656838)
 - Whale Tip tx (tavern → guest, 10 GNOT): `huWqSWeGiL2Lgv5qS+XTMPsPtlrs5zjU0mM68IkEw1s=` (height 1656841)
 - SetName tx: `M+GVfpO7/3oKrT3IRhI+wyQkn9aNSgB+mQUhYYxjkKI=` (height 1656833)
-- Season close tx: _pending — season 2970 ends 2026-12-10 00:00 UTC;
-  first CloseSeason(2970) possible after that_
+- Season 2970 close tx (CloseSeason(2970), 10 Dec 2026):
+  `pOKWtIf7oXRHxZamLidGuapEuGXDMyBvRKuXEIQxUv0=` (height 1745892) —
+  champion `g1pqxpfr646fqh7ewsfqkp0c2rv7cph4d97j9sre` (tipped
+  10 GNOT), most loved `g1jacrgw983hvna3dnfumkdd6qgpzqenffnh85f6`
+  (received 10 GNOT); 2 tips, 10.5 GNOT volume; gas used 11,704,063,
+  total cost 768,100 ugnot (incl. 738,100 storage fee)
+- Weekly retention tip, season 2971 (guest → tavern, 0.25 GNOT,
+  tip #3, 10 Dec 2026): `OL8b7HlG3aEYUuQp3SMezKGDFBlLLRo7CAbPfSzcax0=`
+  (height 1745935)
 - Superseded v0 realm at `r/.../kudosleague` (addpkg
   `gLc87b/Phd0TKqDinUYNlO21f/EqhYLooi2OWc+xARg=` height 1656655,
   enable `0BA+EXM4UiixEQYZd/YJ23vuSunin6mBkTkoCW09LKk=` height
@@ -97,3 +106,14 @@ success=true; gnoweb realm + profile pages HTTP 200 with live
 leaderboards; CLI qeval LeaderboardJSON/SeasonJSON/TipJSON correct;
 realm balance 0 ugnot (tips forwarded same-tx); guest balance
 reconciles to the ugnot (114,953,800 ugnot after demo).
+
+Verification (10 Dec 2026, season close): simulated CloseSeason(2970)
+first (OK, gas used 11,704,073), then broadcast. Two-sided check:
+Onyx indexer `getTransactions` success=true for both the close tx
+(height 1745892) and the weekly tip tx (height 1745935); RPC `/tx`
+shows SeasonClosed + BadgeEarned(champion) events; SeasonJSON(2970)
+closed=true with champion/most-loved above; gnoweb season/2970 page
+shows "Result (closed 2026-12-10 00:31 UTC)" and home shows season
+2971 live (ends 2026-12-17 00:00 UTC) with Guest Player leading
+after tip #3. Balances reconcile to the ugnot: tavern 61,335,400,
+guest 113,445,400 ugnot after both txs.
