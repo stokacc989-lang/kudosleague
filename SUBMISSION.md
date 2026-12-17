@@ -68,8 +68,9 @@ closing and rendering.
 - [ ] Upload demo video (unlisted, channel junikovlak — brief in `demo-video/youtube-upload.md`), add link above
 - [x] Submit BUIDL (7 Des 2026, build/53461) on DoraHacks before 18 Dec 2026 08:00 WIB
 - [ ] Post-submit: keep realm active (a few tips/week) for retention
-      judging — started: CloseSeason(2970) + weekly tip #3 on
-      10 Dec 2026 (see deployment record); next close 17 Dec 2026
+      judging — CloseSeason(2970) + weekly tip #3 on 10 Dec 2026,
+      CloseSeason(2971) + weekly tip #4 on 17 Dec 2026 (see
+      deployment record); next close 24 Dec 2026
 
 ## Deployment record
 
@@ -95,6 +96,16 @@ submissions inert until the gpao approver enables them
 - Weekly retention tip, season 2971 (guest → tavern, 0.25 GNOT,
   tip #3, 10 Dec 2026): `OL8b7HlG3aEYUuQp3SMezKGDFBlLLRo7CAbPfSzcax0=`
   (height 1745935)
+- Season 2971 close tx (CloseSeason(2971), 17 Dec 2026):
+  `3LgLlFRoyN74lbJ7KAZ5Qgzrvzh8AfYTMbCAoD2BxEI=` (height 1912603) —
+  champion `g1jacrgw983hvna3dnfumkdd6qgpzqenffnh85f6` (Guest Player,
+  tipped 0.25 GNOT), most loved
+  `g1pqxpfr646fqh7ewsfqkp0c2rv7cph4d97j9sre` (received 0.25 GNOT);
+  1 tip, 0.25 GNOT volume; gas used 12,152,428, total cost
+  665,500 ugnot (incl. 635,500 storage fee)
+- Weekly retention tip, season 2972 (tavern → guest, 0.25 GNOT,
+  tip #4, 17 Dec 2026): `ispbjhMt4eJ97MYbUjYcW9OOdB9YQpxp0yju5cTgC/s=`
+  (height 1912625)
 - Superseded v0 realm at `r/.../kudosleague` (addpkg
   `gLc87b/Phd0TKqDinUYNlO21f/EqhYLooi2OWc+xARg=` height 1656655,
   enable `0BA+EXM4UiixEQYZd/YJ23vuSunin6mBkTkoCW09LKk=` height
@@ -117,3 +128,17 @@ shows "Result (closed 2026-12-10 00:31 UTC)" and home shows season
 2971 live (ends 2026-12-17 00:00 UTC) with Guest Player leading
 after tip #3. Balances reconcile to the ugnot: tavern 61,335,400,
 guest 113,445,400 ugnot after both txs.
+
+Verification (17 Dec 2026, season close): simulated CloseSeason(2971)
+first (OK, gas used 12,152,438), then broadcast; simulated the
+season-2972 weekly tip first too (OK, gas used 15,176,624), then
+broadcast. Two-sided check: Onyx indexer `getTransactions`
+success=true for both the close tx (height 1912603) and the weekly
+tip tx (height 1912625); RPC `/tx` shows SeasonClosed +
+BadgeEarned(champion, guest) events; SeasonJSON(2971) closed=true
+with champion/most-loved above; gnoweb season/2971 page shows
+"Result (closed 2026-12-17 00:30 UTC)" with Champion Guest Player
+(tipped 0.25 GNOT) and home shows season 2972 live (ends
+2026-12-24 00:00 UTC), 4 tips / 11 GNOT all time, tavern leading
+season 2972 after tip #4. Balances reconcile to the ugnot: tavern
+59,160,000, guest 113,695,400 ugnot after both txs.
